@@ -14,6 +14,9 @@ export class Loan {
   @Prop({ required: true })
   amount: number;
 
+  @Prop()
+  score?: number;
+
   @Prop({ enum: ['pending', 'approved', 'rejected'], default: 'pending' })
   status: string;
 

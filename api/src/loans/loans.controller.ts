@@ -27,14 +27,20 @@ export class LoansController {
 
   @Post()
   @Roles('customer')
-  apply(@Body() dto: CreateLoanDto, @Req() req: AuthRequest) {
-    return this.loans.create({ ...dto, customerId: req.user.id });
+  async apply(@Body() dto: CreateLoanDto, @Req() req: AuthRequest) {
+    const loan = await this.loans.create({
+      ...dto,
+      customerId: req.user.id,
+      score: await this.getScore(dto),
+    });
+    const { score, ...result } = loan.toObject();
+    return result;
   }
 
   @Get('mine')
   @Roles('customer')
   mine(@Req() req: AuthRequest) {
-    return this.loans.find({ customerId: req.user.id });
+    return this.loans.find({ customerId: req.user.id }).select('-score');
   }
 
   @Get()
@@ -59,5 +65,21 @@ export class LoansController {
       ));
     if (!loan) throw new NotFoundException('Pending loan not found');
     return loan;
+  }
+
+  private async getScore(dto: CreateLoanDto): Promise<number | undefined> {
+    try {
+      const res = await fetch('http://127.0.0.1:8000/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dto),
+        signal: AbortSignal.timeout(3000),
+      });
+      if (!res.ok) return undefined;
+      const data = (await res.json()) as { score: number };
+      return data.score;
+    } catch {
+      return undefined;
+    }
   }
 }
