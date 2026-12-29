@@ -14,10 +14,16 @@ export class Loan {
   @Prop({ required: true })
   amount: number;
 
+  @Prop({ default: 0 })
+  balance: number;
+
   @Prop()
   score?: number;
 
-  @Prop({ enum: ['pending', 'approved', 'rejected'], default: 'pending' })
+  @Prop({
+    enum: ['pending', 'approved', 'rejected', 'disbursed', 'repaid'],
+    default: 'pending',
+  })
   status: string;
 
   @Prop()
