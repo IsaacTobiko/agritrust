@@ -128,12 +128,15 @@ export class LoansController {
 
   private async getScore(dto: CreateLoanDto): Promise<number | undefined> {
     try {
-      const res = await fetch('http://127.0.0.1:8000/score', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(dto),
-        signal: AbortSignal.timeout(3000),
-      });
+      const res = await fetch(
+        `${process.env.ML_URL ?? 'http://127.0.0.1:8000'}/score`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dto),
+          signal: AbortSignal.timeout(3000),
+        },
+      );
       if (!res.ok) return undefined;
       const data = (await res.json()) as { score: number };
       return data.score;

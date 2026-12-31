@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+
+  ml:
+    build: ./ml
+
+  api:
+    build: ./api
+    env_file: ./api/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/agritrust
+      ML_URL: http://ml:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - mongo
+      - ml
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
