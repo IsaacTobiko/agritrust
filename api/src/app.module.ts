@@ -11,7 +11,9 @@ import { UsersModule } from './users/users.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    MongooseModule.forRoot('mongodb://127.0.0.1:27017/agritrust'),
+    MongooseModule.forRoot(
+      process.env.MONGO_URI ?? 'mongodb://127.0.0.1:27017/agritrust',
+    ),
     AuthModule,
     UsersModule,
     LoansModule,
